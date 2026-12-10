@@ -1,0 +1,13 @@
+tracker: exact
+termination_metric: whole_body
+device: cpu
+reward_device: cpu
+workers: 20
+seed: 0
+initial_pause_s: 0.0
+test_split:
+  total: 2500
+  Daily: 974
+  HighlyDynamic: 268
+  Interaction: 1094
+  Ground: 164
