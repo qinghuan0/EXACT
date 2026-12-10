@@ -34,6 +34,8 @@ from exact.core.robot import (
 
 ENCODER_HISTORY = 10
 VELOCITY_HIDDEN = (256, 256)
+# Both motion layouts end with ten 3D root linear velocities.
+MOTION_GOAL_VEL_SLICE = slice(640, 670)
 FORCE_NORM_BOUND = 5.0
 FORCE_ESTIMATOR_HIDDEN = (512, 512, 512)
 UPPER_START = CANONICAL_JOINTS.index("waist_yaw_joint")
@@ -189,9 +191,22 @@ class Actor(nn.Module):
         zero_policy_force=False,
         policy_force_mask=None,
         gait_clock: bool = False,
+        motion_goal_vel_clamp=None,
     ):
         super().__init__()
         self.interfaces = selected_interfaces(interfaces)
+        if motion_goal_vel_clamp is not None:
+            if "motion" not in self.interfaces:
+                raise ValueError("Policy motion_goal_vel_clamp requires the motion interface")
+            if (
+                type(motion_goal_vel_clamp) not in (float, int)
+                or not math.isfinite(motion_goal_vel_clamp)
+                or motion_goal_vel_clamp <= 0
+            ):
+                raise ValueError("Policy motion_goal_vel_clamp must be finite and positive")
+        self.motion_goal_vel_clamp = (
+            None if motion_goal_vel_clamp is None else float(motion_goal_vel_clamp)
+        )
         self.gait_clock = gait_clock
         if decoder_history != ENCODER_HISTORY or motion_goal not in MOTION_GOALS:
             raise ValueError("Policy requires a supported motion goal and ten decoder frames")
@@ -290,6 +305,8 @@ class Actor(nn.Module):
             model["policy_force_mask"] = self.force_input_mode
         if self.gait_clock:
             model["gait_clock"] = True
+        if self.motion_goal_vel_clamp is not None:
+            model["motion_goal_vel_clamp"] = self.motion_goal_vel_clamp
         if self.endpoint_decoders:
             model["endpoint_decoders"] = list(self.endpoint_decoders)
         if self.force_norm_bound != FORCE_NORM_BOUND:
@@ -300,8 +317,21 @@ class Actor(nn.Module):
                 model[name] = value
         return model
 
+    def _normalize_motion_goal(self, motion_goal):
+        normalized = self.goal_norms["motion"](motion_goal)
+        if self.motion_goal_vel_clamp is None:
+            return normalized
+        bound = self.motion_goal_vel_clamp
+        return torch.cat(
+            (
+                normalized[..., : MOTION_GOAL_VEL_SLICE.start],
+                normalized[..., MOTION_GOAL_VEL_SLICE].clamp(min=-bound, max=bound),
+            ),
+            dim=-1,
+        )
+
     def motion_latent(self, motion_goal):
-        return torch.tanh(self.encoders["motion"](self.goal_norms["motion"](motion_goal)))
+        return torch.tanh(self.encoders["motion"](self._normalize_motion_goal(motion_goal)))
 
     def _recent_history(self, history, valid, *, validate=True):
         prepared = prepare_recent_history(
@@ -505,6 +535,7 @@ def validate_architecture(model):
         "gait_clock",
         "endpoint_decoders",
         "activation",
+        "motion_goal_vel_clamp",
         *_FORCE_SETTINGS,
     } != {
         "hidden",
@@ -531,12 +562,14 @@ def validate_architecture(model):
         raise ValueError("A history-only policy requires no estimator and a disabled force input")
     if type(model.get("gait_clock", False)) is not bool:
         raise ValueError("Unsupported gait_clock setting")
-    for name in _FORCE_SETTINGS:
+    for name in (*_FORCE_SETTINGS, "motion_goal_vel_clamp"):
         if name in model:
             value = model[name]
             if type(value) not in (float, int) or not math.isfinite(value) or value <= 0:
                 raise ValueError(f"Policy {name} must be finite and positive")
     names = selected_interfaces(model["interfaces"])
+    if "motion_goal_vel_clamp" in model and "motion" not in names:
+        raise ValueError("Policy motion_goal_vel_clamp requires the motion interface")
     _private_endpoints(model.get("endpoint_decoders", ()), names)
     if (
         model["decoder_history"] != ENCODER_HISTORY
@@ -567,6 +600,7 @@ def actor_from_architecture(model, robot):
         zero_policy_force=model.get("zero_policy_force", False),
         policy_force_mask=model.get("policy_force_mask"),
         gait_clock=model.get("gait_clock", False),
+        motion_goal_vel_clamp=model.get("motion_goal_vel_clamp"),
         action_scale=robot.action_scale,
         action_offset=getattr(robot, "body_default", robot.nominal),
         **{name: model[name] for name in _FORCE_SETTINGS if name in model},

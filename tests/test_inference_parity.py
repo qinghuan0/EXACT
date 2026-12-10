@@ -11,7 +11,7 @@ import pytest
 import torch
 
 from exact.core.estimator_schema import ESTIMATOR_DIM
-from exact.core.reference import GENCOORD_MULTISCALE_GOAL
+from exact.core.reference import GENCOORD_MULTISCALE_GOAL, MOTION_GOALS
 from exact.core.robot import (
     CANONICAL_JOINTS,
     G1_ACTION_BOUNDS,
@@ -22,7 +22,13 @@ from exact.core.robot import (
     g1_body_control_parameters,
     g1_default_joint_position,
 )
-from exact.policy.actor import Actor, ForceEstimator, PublicPolicy
+from exact.policy.actor import (
+    Actor,
+    ForceEstimator,
+    PublicPolicy,
+    actor_from_architecture,
+    validate_architecture,
+)
 from exact.runtime.bundle import (
     BUNDLE_FORMAT,
     INPUT_SPEC,
@@ -54,7 +60,13 @@ def make_g1_robot_control() -> RobotControl:
     )
 
 
-def make_synthetic_policy(robot: RobotControl, *, seed: int = 7) -> PublicPolicy:
+def make_synthetic_policy(
+    robot: RobotControl,
+    *,
+    seed: int = 7,
+    motion_goal: str = GENCOORD_MULTISCALE_GOAL,
+    motion_goal_vel_clamp: float | None = None,
+) -> PublicPolicy:
     gen = torch.Generator().manual_seed(seed)
     actor = Actor(
         torch.tensor(robot.action_lower, dtype=torch.float32),
@@ -64,7 +76,8 @@ def make_synthetic_policy(robot: RobotControl, *, seed: int = 7) -> PublicPolicy
         interfaces=("motion",),
         latent_dim=16,
         activation="silu",
-        motion_goal=GENCOORD_MULTISCALE_GOAL,
+        motion_goal=motion_goal,
+        motion_goal_vel_clamp=motion_goal_vel_clamp,
         action_scale=robot.action_scale,
         action_offset=robot.nominal,
     )
@@ -104,6 +117,78 @@ def export_synthetic_bundle(bundle_dir: Path, policy: PublicPolicy, robot: Robot
     manifest = bundle_manifest(model_meta, robot, timing, source, {"motion": source})
     (bundle_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return bundle_dir
+
+
+@pytest.mark.parametrize("motion_goal", MOTION_GOALS)
+@torch.no_grad()
+def test_motion_goal_vel_clamp_parity(motion_goal):
+    robot = make_g1_robot_control()
+    legacy = make_synthetic_policy(robot, motion_goal=motion_goal).actor
+    assert "motion_goal_vel_clamp" not in legacy.architecture()
+
+    clamped = make_synthetic_policy(robot, motion_goal=motion_goal, motion_goal_vel_clamp=15.0).actor
+    model = clamped.architecture()
+    assert model["motion_goal_vel_clamp"] == 15.0
+    restored = actor_from_architecture(model, robot).eval()
+
+    norm = legacy.goal_norms["motion"]
+    norm.mean.zero_()
+    norm.variance.fill_((0.5 - 1e-2) ** 2)
+    state = legacy.state_dict()
+    for actor in (clamped, restored):
+        actor.load_state_dict(state, strict=True)
+
+    within_normalized = torch.zeros(1, 670)
+    within_normalized[0, 639] = 30.0
+    within_normalized[0, 640:670] = torch.linspace(-10.0, 10.0, 30)
+    signs = torch.where(torch.arange(30) % 2 == 0, -1.0, 1.0)
+    spike_normalized = torch.zeros(1, 670)
+    spike_normalized[0, 639] = 30.0
+    spike_normalized[0, 640:670] = signs * 1500.0
+    bounded_normalized = torch.zeros(1, 670)
+    bounded_normalized[0, 639] = 30.0
+    bounded_normalized[0, 640:670] = signs * 15.0
+    # A 0.5 normalization denominator represents both ±15 and ±1500 exactly in FP32.
+    denominator = norm.variance.sqrt() + 1e-2
+    within_goal = within_normalized * denominator + norm.mean
+    spike_goal = spike_normalized * denominator + norm.mean
+    bounded_goal = bounded_normalized * denominator + norm.mean
+    normalized_input = legacy._normalize_motion_goal(within_goal)
+    assert bool((normalized_input[..., 640:670].abs() <= 15.0).all())
+
+    history = torch.zeros(1, 50, 93)
+    valid = torch.ones(1, 50, dtype=torch.bool)
+    force_hat = torch.zeros(1, ESTIMATOR_DIM)
+    expected_within = legacy.motion(history, valid, within_goal, force_hat)
+    expected_spike = legacy.motion(history, valid, bounded_goal, force_hat)
+    for actor in (clamped, restored):
+        actual_within = actor.motion(history, valid, within_goal, force_hat)
+        actual_spike = actor.motion(history, valid, spike_goal, force_hat)
+        assert torch.equal(actual_within, expected_within)
+        assert torch.equal(actual_spike, expected_spike)
+
+
+@pytest.mark.parametrize(
+    "value, interface",
+    [
+        (0, "motion"),
+        (-1.0, "motion"),
+        (float("inf"), "motion"),
+        (float("nan"), "motion"),
+        (True, "motion"),
+        (15.0, "velocity"),
+    ],
+)
+def test_invalid_motion_goal_vel_clamp(value, interface):
+    robot = make_g1_robot_control()
+    bounds = torch.tensor(robot.action_lower), torch.tensor(robot.action_upper)
+    options = dict(hidden=(8,), encoder_hidden={interface: (8,)}, interfaces=(interface,))
+    model = Actor(*bounds, **options).architecture()
+
+    with pytest.raises(ValueError, match="motion_goal_vel_clamp"):
+        Actor(*bounds, **options, motion_goal_vel_clamp=value)
+    with pytest.raises(ValueError, match="motion_goal_vel_clamp"):
+        validate_architecture({**model, "motion_goal_vel_clamp": value})
 
 
 def test_policy_controller_and_bundle_roundtrip(tmp_path: Path):
