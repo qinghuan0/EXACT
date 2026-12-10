@@ -1,0 +1,12 @@
+{
+  "ticks": 55,
+  "lanes": 2,
+  "independent_lane_resets": [
+    18,
+    51
+  ],
+  "seed": 4817,
+  "permuted_joint_order": true,
+  "max_abs_target_rad": 1.9073486328125e-06,
+  "kp_kd_match": true
+}

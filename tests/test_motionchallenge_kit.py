@@ -150,6 +150,7 @@ def test_build_standalone_repo_digests_and_convert_weights(tmp_path: Path):
     assert model_card["author_source"] == "https://github.com/qinghuan0/EXACT"
     assert provenance["model"] == "exact"
     assert provenance["organization"] == "UCAS"
+    assert runtime["weights"] == "exact-bundle.tar.gz"
     assert runtime["weights_sha256"] == _sha256_file(archive_path)
     assert runtime["inference_config_sha256"] == _sha256_file(repo_dir / "policy.json")
     assert runtime["observation_contract"]["admission_sha256"] == _sha256_file(
@@ -163,6 +164,30 @@ def test_build_standalone_repo_digests_and_convert_weights(tmp_path: Path):
     convert(repo_dir, runtime, archive_path, cache_out, None, "cpu")
     assert (cache_out / "policy.ts").read_bytes() == (bundle_dir / "policy.ts").read_bytes()
     assert (cache_out / "manifest.json").is_file()
+
+    # Default raw .ts mode: runtime["weights"] and weights_url match policy.ts.
+    raw_repo = build_standalone_repo(tmp_path / "MotionChallenge-raw", bundle_dir)
+    verify(raw_repo)
+    raw_runtime = json.loads((raw_repo / "runtime.mjwarp.json").read_text())
+    assert raw_runtime["weights"] == "policy.ts"
+    assert raw_runtime["weights_url"].endswith("exact-v1.0.0-policy.ts")
+    assert raw_runtime["weights_sha256"] == _sha256_file(bundle_dir / "policy.ts")
+    raw_cache = tmp_path / "raw_cache"
+    convert(raw_repo, raw_runtime, bundle_dir / "policy.ts", raw_cache, None, "cpu")
+    assert (raw_cache / "policy.ts").read_bytes() == (bundle_dir / "policy.ts").read_bytes()
+
+    # Packaged archive mode: deterministic tar.gz created and pinned to weights_sha256.
+    pkg_repo = build_standalone_repo(tmp_path / "MotionChallenge-pkg", bundle_dir, package_archive=True)
+    verify(pkg_repo)
+    pkg_runtime = json.loads((pkg_repo / "runtime.mjwarp.json").read_text())
+    pkg_archive = pkg_repo / pkg_runtime["weights"]
+    assert pkg_archive.name == "exact-v1.0.0-bundle.tar.gz"
+    assert pkg_archive.is_file()
+    assert pkg_runtime["weights_url"].endswith("exact-v1.0.0-bundle.tar.gz")
+    assert pkg_runtime["weights_sha256"] == _sha256_file(pkg_archive)
+    pkg_cache = tmp_path / "pkg_cache"
+    convert(pkg_repo, pkg_runtime, pkg_archive, pkg_cache, None, "cpu")
+    assert (pkg_cache / "policy.ts").read_bytes() == (bundle_dir / "policy.ts").read_bytes()
 
     # Tampering must fail verify() and convert().
     (repo_dir / "tensor_adapter.py").write_text("# tampered\n")

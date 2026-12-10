@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import shutil
 import subprocess
+import tarfile
 from pathlib import Path
 
 DEFAULT_CORE_URL = "https://github.com/MotionChallenge-Project/MotionChallenge-Core.git"
@@ -27,6 +29,26 @@ def _write_json(path: Path, payload: dict) -> str:
     return sha256_file(path)
 
 
+def package_bundle_archive(archive_path: Path, bundle_dir: Path) -> Path:
+    """Create a deterministic tar.gz bundle containing manifest.json and policy.ts."""
+    archive_path = Path(archive_path)
+    archive_path.parent.mkdir(parents=True, exist_ok=True)
+    files = [("bundle/manifest.json", bundle_dir / "manifest.json"), ("bundle/policy.ts", bundle_dir / "policy.ts")]
+    with archive_path.open("wb") as raw:
+        with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
+            with tarfile.open(fileobj=gz, mode="w") as tf:
+                for arcname, src in files:
+                    info = tf.gettarinfo(src, arcname=arcname)
+                    info.mtime = 0
+                    info.uid = 0
+                    info.gid = 0
+                    info.uname = ""
+                    info.gname = ""
+                    with src.open("rb") as handle:
+                        tf.addfile(info, handle)
+    return archive_path
+
+
 def build_standalone_repo(
     output_dir: Path,
     bundle_dir: Path,
@@ -37,14 +59,17 @@ def build_standalone_repo(
     upstream_url: str = "https://github.com/qinghuan0/EXACT",
     project_url: str = "https://github.com/qinghuan0/EXACT",
     adapter_repo_url: str = "https://github.com/qinghuan0/MotionChallenge-exact",
-    weights_url: str = "https://huggingface.co/UCAS-EXACT/exact/resolve/main/motionchallenge/exact-v1.0.0-bundle.tar.gz",
+    weights_url: str | None = None,
     checkpoint_path: Path | None = None,
+    package_archive: bool = False,
     training_overlap: tuple[str, ...] = ("LAFAN1", "BONES-SEED"),
     core_commit: str = DEFAULT_CORE_COMMIT,
     submission_url: str = "TBD",
     init_git: bool = False,
     clone_submodule: bool = False,
 ) -> Path:
+    if checkpoint_path is not None and package_archive:
+        raise ValueError("checkpoint_path and package_archive cannot both be set")
     output_dir = Path(output_dir)
     bundle_dir = Path(bundle_dir)
     manifest_path = bundle_dir / "manifest.json"
@@ -83,7 +108,24 @@ def build_standalone_repo(
     )
     reference_offsets_s = [round((step + 1) * period, 6) for step in offsets]
 
-    weights_sha256 = sha256_file(checkpoint_path) if checkpoint_path else sha256_file(policy_ts_path)
+    if checkpoint_path is not None:
+        checkpoint_path = Path(checkpoint_path)
+        weights_name = checkpoint_path.name
+        weights_sha256 = sha256_file(checkpoint_path)
+    elif package_archive:
+        archive_path = package_bundle_archive(output_dir / f"{display_name}-{version}-bundle.tar.gz", bundle_dir)
+        weights_name = archive_path.name
+        weights_sha256 = sha256_file(archive_path)
+    else:
+        weights_name = "policy.ts"
+        weights_sha256 = sha256_file(policy_ts_path)
+    if weights_url is None:
+        default_file = (
+            weights_name
+            if weights_name.startswith(f"{display_name}-{version}-")
+            else f"{display_name}-{version}-{weights_name}"
+        )
+        weights_url = f"https://huggingface.co/UCAS-EXACT/exact/resolve/main/motionchallenge/{default_file}"
     policy_json_sha = sha256_file(output_dir / "policy.json")
 
     checkpoint_origin = {
@@ -143,7 +185,7 @@ def build_standalone_repo(
         "reference_offsets_s": reference_offsets_s,
         "tensor_entrypoint": "tensor_adapter:ExactMotionPolicy",
         "tensor_conversion": "convert_weights:convert",
-        "weights": "exact-bundle.tar.gz",
+        "weights": weights_name,
         "weights_sha256": weights_sha256,
         "weights_url": weights_url,
         "inference_config": "policy.json",
@@ -308,11 +350,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--upstream", default="https://github.com/qinghuan0/EXACT")
     parser.add_argument("--project-url", default="https://github.com/qinghuan0/EXACT")
     parser.add_argument("--adapter-repo-url", default="https://github.com/qinghuan0/MotionChallenge-exact")
-    parser.add_argument(
-        "--weights-url",
-        default="https://huggingface.co/UCAS-EXACT/exact/resolve/main/motionchallenge/exact-v1.0.0-bundle.tar.gz",
-    )
+    parser.add_argument("--weights-url", default=None)
     parser.add_argument("--checkpoint-path", type=Path, default=None)
+    parser.add_argument("--package-archive", action="store_true")
     parser.add_argument("--training-overlap", default="LAFAN1,BONES-SEED")
     parser.add_argument("--core-commit", default=DEFAULT_CORE_COMMIT)
     parser.add_argument("--submission-url", default="TBD")
@@ -332,6 +372,7 @@ def main(argv: list[str] | None = None) -> int:
         adapter_repo_url=args.adapter_repo_url,
         weights_url=args.weights_url,
         checkpoint_path=args.checkpoint_path,
+        package_archive=args.package_archive,
         training_overlap=overlap,
         core_commit=args.core_commit,
         submission_url=args.submission_url,

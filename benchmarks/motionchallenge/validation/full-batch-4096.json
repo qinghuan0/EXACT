@@ -1,0 +1,12 @@
+{
+  "slots": 4096,
+  "steps": 4,
+  "device": "cuda",
+  "output_shape": [
+    4096,
+    5,
+    29
+  ],
+  "finite": true,
+  "reset_slot_isolation_passed": true
+}

@@ -1,0 +1,48 @@
+{
+  "status": "pipeline_reproduction_passed",
+  "first_result_sha256": "82ace989d7abd37b1a116e49bb787da4762dff5cf73990b02d1821bce13e3562",
+  "second_result_sha256": "31f33a6c7b2833cc24c6bc39db0d058974c4f622cf2360d793c37df64c4cb2e0",
+  "clips": 40,
+  "same_pipeline_identity": true,
+  "both_independently_trace_verified": true,
+  "summary_delta_second_minus_first": {
+    "success_count": -1,
+    "completion": -0.021615043508100173,
+    "full": {
+      "mpkpe_world_m": -0.007275880693094816,
+      "mpkpe_xy_aligned_m": 1.351817779776665e-05,
+      "mpkpe_xy_yaw_aligned_m": -3.589182297678711e-05,
+      "joint_mae_rad": 5.75625749643649e-05,
+      "anchor_height_error_m": -0.0003868790586026537,
+      "anchor_gravity_z_error": 0.0006875780468672023
+    },
+    "prefix": {
+      "mpkpe_world_m": -0.02436836314942581,
+      "mpkpe_xy_aligned_m": -0.00020137860247778847,
+      "mpkpe_xy_yaw_aligned_m": -0.00016393865997510124,
+      "joint_mae_rad": -0.00022285936974767578,
+      "anchor_height_error_m": -8.063445230537501e-05,
+      "anchor_gravity_z_error": -0.00015696453760016653
+    }
+  },
+  "max_per_motion_abs_difference": {
+    "completion": 0.8673581452104941,
+    "full.mpkpe_world_m": 0.7197332374292778,
+    "full.mpkpe_xy_aligned_m": 0.004909935373588303,
+    "full.mpkpe_xy_yaw_aligned_m": 0.006507267851289189,
+    "full.joint_mae_rad": 0.008227464764723968,
+    "full.anchor_height_error_m": 0.01883593071250589,
+    "full.anchor_gravity_z_error": 0.0160726579690334,
+    "prefix.mpkpe_world_m": 0.7197332374292778,
+    "prefix.mpkpe_xy_aligned_m": 0.00874035149789218,
+    "prefix.mpkpe_xy_yaw_aligned_m": 0.007392454305510911,
+    "prefix.joint_mae_rad": 0.011381017983910773,
+    "prefix.anchor_height_error_m": 0.004790457462614774,
+    "prefix.anchor_gravity_z_error": 0.007074088191297134
+  },
+  "changed_success_motions": [
+    "g1/fallAndGetUp2_subject3.csv"
+  ],
+  "numerically_identical_metrics": false,
+  "scope": "Complete pipeline reproduction with matching data, model, physics and rollout code; numerical differences are reported separately."
+}
