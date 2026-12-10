@@ -9,6 +9,7 @@ from benchmarks.humantracker.run_humantracker import (
     evaluation_command,
     validate_test_split,
 )
+from benchmarks.sim2real import sitecustomize
 from benchmarks.sim2real.export_sim2real_package import (
     FUTURE_STEPS,
     export_package,
@@ -120,3 +121,12 @@ def test_humantracker_split_rejects_wrong_counts(tmp_path: Path):
     test_json.write_text(json.dumps([{"category": "Daily"}]))
     with pytest.raises(ValueError, match="Expected HumanTracker test split"):
         validate_test_split(test_json)
+
+
+def test_sitecustomize_ignores_helper_python_processes(monkeypatch):
+    monkeypatch.setenv("SIM2REAL_EXACT_ADAPTER", "1")
+    monkeypatch.setattr("sys.argv", ["-c"])
+    assert not sitecustomize._should_load_adapter()
+
+    monkeypatch.setattr("sys.argv", ["-m", "--headless"])
+    assert sitecustomize._should_load_adapter()
