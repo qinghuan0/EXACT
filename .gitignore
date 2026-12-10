@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Model weights, datasets, traces, and local evaluation outputs stay outside Git.
+*.pt
+*.pth
+*.ts
+*.onnx
+*.onnx.data
+*.safetensors
+*.npz
+*.npy
+*.tar.gz
+*.mp4
+results/
+validation_runs/
+cache/
+!benchmarks/motionchallenge/validation/*.json
