@@ -54,7 +54,7 @@ def test_export_package_is_relocatable_and_hashed(tmp_path: Path):
     assert (output / "sitecustomize.py").is_file()
     assert manifest["policy"]["key"] == "exact"
     assert manifest["policy"]["organization"] == "UCAS"
-    assert manifest["policy"]["upstream_url"] == "https://github.com/qinghuan0/EXACT"
+    assert manifest["policy"]["upstream_url"] == "https://github.com/qinghuan0/MotionChallenge-exact"
     assert manifest["runtime"]["preview_lookahead_s"] == 0.92
     assert manifest["runtime"]["future_steps"] == list(FUTURE_STEPS)
     assert manifest["artifacts"]["motion_onnx"]["sha256"]

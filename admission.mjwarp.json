@@ -22,7 +22,7 @@
     },
     {
       "path": "validation/checkpoint-origin.json",
-      "sha256": "152df4798fdac7d50863f486bcf211af354dde3bdb886c0583df4b3bb822b36b"
+      "sha256": "dd2a7565bf765e2c7a45bcb706b539cbe10854147a0f8234ac8d52d45fe338b3"
     },
     {
       "path": "validation/parity.json",

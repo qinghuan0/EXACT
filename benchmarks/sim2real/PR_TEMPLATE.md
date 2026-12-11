@@ -5,7 +5,7 @@
 - Display name: `exact`
 - Policy key: `exact`
 - Organization: `UCAS`
-- Inference repository: https://github.com/qinghuan0/EXACT
+- Inference repository: https://github.com/qinghuan0/MotionChallenge-exact
 - Hugging Face weights: `<configure before opening the PR>`
 
 The attached package contains `policy.yaml`, `motion.onnx`, `motion.json`, and

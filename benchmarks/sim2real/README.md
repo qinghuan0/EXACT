@@ -5,7 +5,7 @@ This directory packages the inference endpoint for the
 MotionDecode leaderboard records.
 
 The public defaults are model `exact`, organization `UCAS`, and
-https://github.com/qinghuan0/EXACT. The Hugging Face weights URL stays a
+https://github.com/qinghuan0/MotionChallenge-exact. The Hugging Face weights URL stays a
 command-line option because the public artifact location can change.
 
 ## Build a package

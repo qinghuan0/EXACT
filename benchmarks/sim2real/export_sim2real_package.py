@@ -18,7 +18,7 @@ import yaml
 POLICY_KEY = "exact"
 DISPLAY_NAME = "exact"
 ORGANIZATION = "UCAS"
-UPSTREAM_URL = "https://github.com/qinghuan0/EXACT"
+UPSTREAM_URL = "https://github.com/qinghuan0/MotionChallenge-exact"
 FUTURE_STEPS = (0, 1, 3, 5, 7, 10, 15, 22, 32, 45)
 LOOKAHEAD_FRAMES = 46
 CONTROL_PERIOD_S = 0.02

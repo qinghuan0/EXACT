@@ -103,7 +103,7 @@ def test_public_adapter_digests_and_archive_conversion(tmp_path: Path):
     verify(ROOT)
     runtime = json.loads((ROOT / "runtime.mjwarp.json").read_text())
     admission = json.loads((ROOT / "admission.mjwarp.json").read_text())
-    assert runtime["weights_url"].startswith("https://github.com/qinghuan0/EXACT/releases/")
+    assert runtime["weights_url"].startswith("https://github.com/qinghuan0/MotionChallenge-exact/releases/")
     assert runtime["weights_sha256"] == json.loads((ROOT / "provenance.json").read_text())["checkpoint_sha256"]
     assert runtime["inference_config_sha256"] == _sha256(ROOT / "policy.json")
     assert runtime["observation_contract"]["admission_sha256"] == _sha256(ROOT / "admission.mjwarp.json")

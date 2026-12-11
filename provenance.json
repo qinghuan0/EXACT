@@ -1,7 +1,7 @@
 {
   "model": "exact",
   "organization": "UCAS",
-  "upstream": "https://github.com/qinghuan0/EXACT",
+  "upstream": "https://github.com/qinghuan0/MotionChallenge-exact",
   "source_commit": "82790897c972a084b0210feea205e72f92e16510",
   "checkpoint_sha256": "e1657512404ce85d717dd05f50ae5146f750d96ecdd3fb89db2762976b573f2e",
   "policy_sha256": "472eda622ac73fb5b640f85d820c323a89a16e38531dba84665393bb184485b2",

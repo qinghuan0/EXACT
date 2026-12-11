@@ -16,7 +16,7 @@ from typing import Any, Mapping
 POLICY_KEY = "exact"
 DISPLAY_NAME = "exact"
 ORGANIZATION = "UCAS"
-UPSTREAM_URL = "https://github.com/qinghuan0/EXACT"
+UPSTREAM_URL = "https://github.com/qinghuan0/MotionChallenge-exact"
 SUBSETS = ("locomotion", "manipulation", "ground", "dance")
 LEADERBOARD_DATASETS = (*SUBSETS, "lafan", "phuma", "root90")
 SUBSET_ALIASES = {

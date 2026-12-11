@@ -5,7 +5,7 @@ This directory contains the reproducible evaluation command,
 [GalaxyGeneralRobotics/HumanTracker](https://github.com/GalaxyGeneralRobotics/HumanTracker).
 
 Defaults identify the model as `exact`, organization `UCAS`, and the public
-inference repository https://github.com/qinghuan0/EXACT. The Hugging Face
+inference repository https://github.com/qinghuan0/MotionChallenge-exact. The Hugging Face
 weights URL is intentionally left configurable.
 
 The runner validates the fixed 2,500-clip test split and always emits the

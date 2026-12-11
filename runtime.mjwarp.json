@@ -19,11 +19,11 @@
   "tensor_conversion": "convert_weights:convert",
   "weights": "exact-motion-bundle.tar.gz",
   "weights_sha256": "e1657512404ce85d717dd05f50ae5146f750d96ecdd3fb89db2762976b573f2e",
-  "weights_url": "https://github.com/qinghuan0/EXACT/releases/download/motionchallenge/exact-motion-bundle.tar.gz",
+  "weights_url": "https://github.com/qinghuan0/MotionChallenge-exact/releases/download/motionchallenge/exact-motion-bundle.tar.gz",
   "inference_config": "policy.json",
   "inference_config_sha256": "3e25cf273c6c1913c3dd2c0d35c62c3fd24d5ed1e298c00dbd033281cd19b1fe",
   "observation_contract": {
-    "admission_sha256": "5d88131432ff0018dea80e2d4f749da4d201242f2c85006702894446c9ec97ff"
+    "admission_sha256": "3a948b74d4b610abaf8271296ef82b83e1de653f48dd164f5a8fd1e21012ae2c"
   },
   "tensor_assets_sha256": {
     "tensor_adapter.py": "20e6d08676fbbfa2811660f0f93bb192bc7e33542ec2b61aeb3fd2f80e1c25df",

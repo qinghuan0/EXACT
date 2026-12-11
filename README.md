@@ -9,8 +9,8 @@ EXACT provides the controller, TorchScript and ONNX Runtime loading, stateful hi
 The MotionChallenge adapter is kept at the repository root so a fresh clone follows the benchmark workflow directly. It uses a pinned `MotionChallenge-Core` submodule and downloads the public policy bundle from the EXACT release.
 
 ```bash
-git clone --recurse-submodules https://github.com/qinghuan0/EXACT.git
-cd EXACT
+git clone --recurse-submodules https://github.com/qinghuan0/MotionChallenge-exact.git
+cd MotionChallenge-exact
 uv sync --locked
 uv run --locked python evaluate.py --dataset seed --data /data/seed/g1.tar.gz --device cuda:0 --output results/seed
 uv run --locked motionchallenge-verify results/seed/result.json --jobs 8
