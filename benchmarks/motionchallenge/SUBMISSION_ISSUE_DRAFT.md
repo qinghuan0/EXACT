@@ -3,7 +3,7 @@ BONES-SEED leaderboard submission — EXACT
 
 Hi MotionChallenge team,
 
-Please review exact from Qinghuan at UCAS for the Unitree G1 29-DoF MJWarp BONES-SEED track seed-g1-mjwarp-no-linear-velocity-v1, under the proprioceptive-no-position-no-linear-velocity-v1 observation contract.
+Please review exact from EnWang at UCAS for the Unitree G1 29-DoF MJWarp BONES-SEED track seed-g1-mjwarp-no-linear-velocity-v1, under the proprioceptive-no-position-no-linear-velocity-v1 observation contract.
 
 Both complete runs use the same public policy bundle and pinned benchmark code. All MPKPE values are in millimetres.
 
@@ -12,11 +12,9 @@ Both complete runs use the same public policy bundle and pinned benchmark code. 
 | 1 | **15.7876** | 15.0276 | 67.4012 | 15.6377 | 14.8803 | 66.9819 | 174 | 129,387 / 129,561 | 99.9252% |
 | 2 | **15.7867** | 15.0266 | 67.3609 | 15.6376 | 14.8799 | 66.9479 | 172 | 129,389 / 129,561 | 99.9258% |
 
-The current public leaderboard entry with the lowest Full XY value is HoloMotion-1.5 at 17.6602 mm, with 128,559 successful motions and 99.5211% completion. These two exact runs are about 1.873 mm lower and complete about 830 more motions.
-
 Public materials
 
-- Submitter: Qinghuan, UCAS
+- Submitter: EnWang, UCAS
 - Inference code and adapter: https://github.com/qinghuan0/EXACT
 - Adapter commit used for evaluation: 82790897c972a084b0210feea205e72f92e16510
 - Public policy bundle: https://github.com/qinghuan0/EXACT/releases/download/motionchallenge/exact-motion-bundle.tar.gz
