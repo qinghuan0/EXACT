@@ -2,7 +2,7 @@
   "model": "exact",
   "organization": "UCAS",
   "upstream": "https://github.com/qinghuan0/MotionChallenge-exact",
-  "source_commit": "82790897c972a084b0210feea205e72f92e16510",
+  "source_commit": "8c33fb024880e0907ae3afcd08f909258ab3428e",
   "checkpoint_sha256": "e1657512404ce85d717dd05f50ae5146f750d96ecdd3fb89db2762976b573f2e",
   "policy_sha256": "472eda622ac73fb5b640f85d820c323a89a16e38531dba84665393bb184485b2",
   "checkpoint_origin": "validation/checkpoint-origin.json",
@@ -16,5 +16,5 @@
   "submitter": "UCAS",
   "manifest_sha256": "3e25cf273c6c1913c3dd2c0d35c62c3fd24d5ed1e298c00dbd033281cd19b1fe",
   "checkpoint_source_commit": "432ece4ef151b15205e5dae568abefb5deaf8f70",
-  "adapter_commit": "82790897c972a084b0210feea205e72f92e16510"
+  "adapter_commit": "8c33fb024880e0907ae3afcd08f909258ab3428e"
 }

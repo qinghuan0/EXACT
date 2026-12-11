@@ -16,7 +16,7 @@ Public materials
 
 - Submitter: EnWang, UCAS
 - Inference code and adapter: https://github.com/qinghuan0/MotionChallenge-exact
-- Adapter commit used for evaluation: 82790897c972a084b0210feea205e72f92e16510
+- Adapter commit used for evaluation: 8c33fb024880e0907ae3afcd08f909258ab3428e
 - Public policy bundle: https://github.com/qinghuan0/MotionChallenge-exact/releases/download/motionchallenge/exact-motion-bundle.tar.gz
 - Policy bundle SHA-256: e1657512404ce85d717dd05f50ae5146f750d96ecdd3fb89db2762976b573f2e
 - Pinned MotionChallenge-Core: 83be9235ce9c7e407dc4c6c300a1067b40fa1525
