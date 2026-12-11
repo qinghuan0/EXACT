@@ -1,53 +1,44 @@
-# Draft MotionChallenge review request
+Proposed issue title
+BONES-SEED leaderboard submission — EXACT
 
-Hello MotionChallenge team,
+Hi MotionChallenge team,
 
-Please review the `exact` controller from UCAS for the Unitree G1 29-DoF MJWarp tracks
-`lafan-g1-mjwarp-no-linear-velocity-v1` and
-`seed-g1-mjwarp-no-linear-velocity-v1`, under
-`proprioceptive-no-position-no-linear-velocity-v1`.
+Please review `exact` from Qinghuan at UCAS for the Unitree G1 29-DoF MJWarp BONES-SEED track `seed-g1-mjwarp-no-linear-velocity-v1`, under the `proprioceptive-no-position-no-linear-velocity-v1` observation contract.
 
-The two tracks use the same public EXACT policy bundle.
+The two complete runs below use the same public policy bundle and pinned benchmark code.
 
-## Candidate results
+All MPKPE values are in millimetres.
 
-MPKPE values are in millimetres. These are the second clean runs. The first run and
-all verification files are included in the linked release receipts.
-
-| Benchmark | Full XY | Full XY + yaw | Full world | Prefix XY | Prefix XY + yaw | Prefix world | Failed | Passed | Completion |
+| Run | Full XY | Full XY + yaw | Full world | Prefix XY | Prefix XY + yaw | Prefix world | Failed | Passed | Completion |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| LAFAN1 | 24.4771 | 22.5158 | 1069.4521 | 23.7899 | 21.8514 | 1043.6530 | 3 | 37 / 40 | 97.3466% |
-| BONES-SEED | 15.7844 | 15.0240 | 67.4048 | 15.6370 | 14.8793 | 66.9937 | 171 | 129,390 / 129,561 | 99.9263% |
+| Run 1 | **15.7876** | 15.0276 | 67.4012 | 15.6377 | 14.8803 | 66.9819 | 174 | 129,387 / 129,561 | 99.9252% |
+| Run 2 | **15.7867** | 15.0266 | 67.3609 | 15.6376 | 14.8799 | 66.9479 | 172 | 129,389 / 129,561 | 99.9258% |
 
-## Public materials
+Current public results list HoloMotion-1.5 at 17.6602 mm Full XY, 128,559 / 129,561 successful motions, and 99.5211% completion. The two `exact` runs are lower by about 1.873 mm and complete about 830 additional motions.
 
-- Inference code: https://github.com/qinghuan0/EXACT
+Public materials
+
+- Submitter: Qinghuan, UCAS
+- Inference code and adapter: https://github.com/qinghuan0/EXACT
+- Adapter commit: `82790897c972a084b0210feea205e72f92e16510`
 - Public policy bundle: https://github.com/qinghuan0/EXACT/releases/download/motionchallenge/exact-motion-bundle.tar.gz
 - Policy bundle SHA-256: `e1657512404ce85d717dd05f50ae5146f750d96ecdd3fb89db2762976b573f2e`
-- Evaluation receipts: https://github.com/qinghuan0/EXACT/releases/download/motionchallenge/motionchallenge-results.tar.gz
 - Pinned `MotionChallenge-Core`: `83be9235ce9c7e407dc4c6c300a1067b40fa1525`
-- Source commit: `f865310a0faf5fdc5559146487062816e9bf35ed`
+- Full results, CPU verification and reproduction receipts: `motionchallenge-seed-results.tar.gz` attached to the `motionchallenge` release
 
-The adapter is at the repository root and uses the Core submodule without copying or
-changing the benchmark physics, data, metrics, or verification code.
+Training-data disclosure
 
-## Observation and training-data disclosure
+The training corpus overlaps with BONES-SEED. The audited corpus contains 103,267 of the 129,561 source clips, while 26,294 clips are outside the training corpus. The reported scores cover the complete selected suite.
 
-The policy uses joint positions and velocities, root orientation, root angular
-velocity, previous action history, and declared reference motion. It does not receive
-actual global position, actual linear velocity, or an external velocity estimate.
+Observation contract and adaptation
 
-The training data overlaps with LAFAN1 and BONES-SEED. Of the 129,561 BONES-SEED
-source clips, 103,267 occur in the training corpus and 26,294 are outside it. The
-receipts include the complete-suite results and the split definition.
+The adapter receives joint positions and velocities, root orientation, root angular velocity, previous action history, and declared reference motion. It does not receive actual global position, actual linear velocity, or an external velocity estimate. The adapter assembles allowed reference features and maintains independent batched history and reset state. The pinned Core supplies the unchanged dataset, physics, scoring, and CPU verification.
 
-## Verification
+Verification
 
-- The adapter validation covers a 55-step permuted-joint parity sequence and a
-  4096-slot forward with partial-reset isolation.
-- Each full run records the protocol, source files, checkpoint, data identity and
-  trajectories.
-- `motionchallenge-verify` independently recomputes the recorded traces on CPU.
-- `motionchallenge-reproduce` compares two complete runs for each benchmark.
+- Adapter parity passed for 55 steps with permuted joint order. Maximum joint-target error was `1.66893e-6 rad`.
+- The 4096-slot batch and partial-reset isolation checks passed.
+- Both full runs covered all 129,561 motions and passed independent CPU trace verification. Maximum metric errors were `3.33105e-8` and `3.74790e-8`.
+- The clean reproduction reported the same pipeline identity and independently verified both runs. The success count changed by two motions and Full XY changed by `-0.000817 mm` from Run 1 to Run 2. Six motion success labels changed between runs.
 
-Please let us know if any additional provenance or receipt is required for review.
+Thank you for reviewing the submission.
