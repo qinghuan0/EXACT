@@ -1,0 +1,36 @@
+{
+  "schema": "MotionChallenge/observation-admission-v1",
+  "status": "inference_verified",
+  "state_access": "proprioceptive-no-position-no-linear-velocity-v1",
+  "checkpoint_sha256": "e1657512404ce85d717dd05f50ae5146f750d96ecdd3fb89db2762976b573f2e",
+  "actual_global_position": false,
+  "actual_linear_velocity": false,
+  "external_velocity_estimator": false,
+  "observation_sources": [
+    "joint_position",
+    "joint_velocity",
+    "root_orientation",
+    "root_angular_velocity",
+    "previous_actions",
+    "root_joint_motion_reference"
+  ],
+  "notes": "The policy uses joint state, root orientation, root angular velocity, previous action history and declared motion references. Actual global position, actual linear velocity and external velocity estimates are excluded.",
+  "evidence": [
+    {
+      "path": "validate_inference.py",
+      "sha256": "08b29a5589cb6ddf3853ca928788f485fce9d91b7905bf7fae22661c7ac82151"
+    },
+    {
+      "path": "validation/checkpoint-origin.json",
+      "sha256": "152df4798fdac7d50863f486bcf211af354dde3bdb886c0583df4b3bb822b36b"
+    },
+    {
+      "path": "validation/parity.json",
+      "sha256": "d4009034f02aa4c2a594cc59e029e28bd13cfb35c4b3099d80566861b2e5e0e7"
+    },
+    {
+      "path": "validation/full-batch-4096.json",
+      "sha256": "753b783428dee5b70bda12610cf27e2e65845cfdff7cc6be555c38f3972f8e1d"
+    }
+  ]
+}

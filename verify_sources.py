@@ -1,4 +1,4 @@
-"""Verify pinned adapter and configuration SHA-256 digests before evaluation."""
+"""Verify adapter and configuration SHA-256 digests before evaluation."""
 
 from __future__ import annotations
 

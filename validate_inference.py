@@ -1,4 +1,4 @@
-"""Validate standalone tensor_adapter parity, resets, joint permutations, and 4096-env batching."""
+"""Validate policy parity, resets, joint permutations, and 4096-slot batching."""
 
 from __future__ import annotations
 

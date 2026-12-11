@@ -1,4 +1,4 @@
-"""Standalone batched tensor adapter for EXACT / MotionChallenge MJWarp.
+"""Batched tensor adapter for EXACT and MotionChallenge.
 
 This file is intentionally self-contained (PyTorch + Python stdlib only) so it
 can be copied directly into a standalone MotionChallenge submission repository
@@ -150,13 +150,9 @@ class ExactMotionPolicy:
         clean = self.policy.motion(history, valid, goal)
         target = self.nominal + self.action_scale * clean
         if not torch.isfinite(target).all():
-            raise RuntimeError("Policy returned non-finite action or joint target")
-
+            raise RuntimeError("Policy returned a non-finite joint target")
         self.history = history
         self.valid = valid
         self.previous_clean.copy_(clean)
         self.commands[:, 0] = target[:, self.to_sim]
         return self.commands
-
-
-HiLACMotionPolicy = ExactMotionPolicy

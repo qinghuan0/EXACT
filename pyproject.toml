@@ -8,12 +8,15 @@ version = "0.1.0"
 description = "EXACT: Deployable 50 Hz whole-body motion tracking and control inference for Unitree G1"
 readme = "README.md"
 license = "Apache-2.0"
-requires-python = ">=3.12,<3.14"
-dependencies = ["numpy>=2.0", "torch>=2.5"]
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy>=2.0", "torch>=2.5", "MotionChallenge-Core"]
 
 [project.optional-dependencies]
 onnx = ["onnxruntime>=1.19"]
 dev = ["pytest>=8.0", "ruff>=0.8"]
+
+[tool.uv.sources]
+motionchallenge-core = { path = "MotionChallenge-Core", editable = true }
 
 [project.scripts]
 exact = "exact.cli:main"

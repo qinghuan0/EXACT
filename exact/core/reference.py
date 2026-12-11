@@ -14,14 +14,14 @@ from exact.core.math import (
     rotation_6d,
 )
 
-# These identifiers are compatibility values read from exported manifests.
-GENCOORD_GOAL = "hilac_gencoord_vel_goal_v" + "2"
-GENCOORD_MULTISCALE_GOAL = "hilac_gencoord_vel_goal_v3"
-MOTION_GOALS = (GENCOORD_GOAL, GENCOORD_MULTISCALE_GOAL)
+# These identifiers are stored in exported manifests.
+MOTION_GOAL_STANDARD = "exact_motion_goal_standard"
+MOTION_GOAL_MULTISCALE = "exact_motion_goal_multiscale"
+MOTION_GOALS = (MOTION_GOAL_STANDARD, MOTION_GOAL_MULTISCALE)
 MULTISCALE_OFFSETS = (1, 2, 4, 6, 8, 11, 16, 23, 33, 46)
 _PREVIEW_OFFSETS = {
-    GENCOORD_GOAL: tuple(range(0, 50, 5)),
-    GENCOORD_MULTISCALE_GOAL: tuple(step - 1 for step in MULTISCALE_OFFSETS),
+    MOTION_GOAL_STANDARD: tuple(range(0, 50, 5)),
+    MOTION_GOAL_MULTISCALE: tuple(step - 1 for step in MULTISCALE_OFFSETS),
 }
 
 
@@ -32,10 +32,10 @@ def preview_offsets(layout: str) -> tuple[int, ...]:
         raise ValueError(f"Unknown motion preview: {layout}") from None
 
 
-def reference_frame_offsets(device, layout: str = GENCOORD_GOAL) -> torch.Tensor:
-    if layout == GENCOORD_GOAL:
+def reference_frame_offsets(device, layout: str = MOTION_GOAL_STANDARD) -> torch.Tensor:
+    if layout == MOTION_GOAL_STANDARD:
         return 5 * torch.arange(10, device=device)
-    if layout == GENCOORD_MULTISCALE_GOAL:
+    if layout == MOTION_GOAL_MULTISCALE:
         return torch.tensor(preview_offsets(layout), device=device)
     raise ValueError(f"Unknown motion preview: {layout}")
 
@@ -53,12 +53,12 @@ def _encode_preview(future: torch.Tensor, root_quat: torch.Tensor, pitch_bias_ra
     return torch.cat((joints, orientation, velocity), -1)
 
 
-def gencoord_goal(
+def motion_goal(
     frames,
     clip: torch.Tensor,
     frame: torch.Tensor,
     root_quat: torch.Tensor,
-    layout: str = GENCOORD_GOAL,
+    layout: str = MOTION_GOAL_STANDARD,
     *,
     pitch_bias_rad=None,
 ) -> torch.Tensor:

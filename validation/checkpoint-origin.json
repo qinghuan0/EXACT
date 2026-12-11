@@ -1,0 +1,12 @@
+{
+  "status": "public_release",
+  "model": "exact",
+  "artifact": "exact-motion-bundle.tar.gz",
+  "artifact_url": "https://github.com/qinghuan0/EXACT/releases/download/motionchallenge/exact-motion-bundle.tar.gz",
+  "sha256": "e1657512404ce85d717dd05f50ae5146f750d96ecdd3fb89db2762976b573f2e",
+  "policy_sha256": "472eda622ac73fb5b640f85d820c323a89a16e38531dba84665393bb184485b2",
+  "source_repository": "https://github.com/qinghuan0/EXACT",
+  "source_commit": "432ece4ef151b15205e5dae568abefb5deaf8f70",
+  "benchmark_core_commit": "83be9235ce9c7e407dc4c6c300a1067b40fa1525",
+  "verification_scope": "The public release archive contains the TorchScript policy and its manifest. The archive, manifest and policy bytes are checked before conversion."
+}

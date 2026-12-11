@@ -1,35 +1,25 @@
-# MotionChallenge Submission Kit (`exact`)
+# MotionChallenge adapter
 
-This folder contains the self-contained **MotionChallenge** adapter and submission repository generator for **exact** (**UCAS**).
+The adapter files live at the root of `EXACT` because MotionChallenge expects a repository with a root-level Core submodule and a complete local evaluation entry point.
 
-- Inference Repository: <https://github.com/qinghuan0/EXACT>
-- Pinned `MotionChallenge-Core`: `83be9235ce9c7e407dc4c6c300a1067b40fa1525`
-- Observation Contract: `proprioceptive-no-position-no-linear-velocity-v1`
+- `MotionChallenge-Core/` is pinned to the reviewed Core commit.
+- `tensor_adapter.py` assembles the allowed observations and keeps independent per-slot history.
+- `convert_weights.py` verifies and unpacks the public release bundle.
+- `runtime.mjwarp.json` and `admission.mjwarp.json` describe the clocks, inputs, and validation evidence.
+- `validation/` contains small parity receipts. Full rollout traces and CPU verification receipts are attached to the public EXACT release.
 
-## Files
-
-- [`tensor_adapter.py`](tensor_adapter.py): Zero-external-dependency batched PyTorch adapter (`ExactMotionPolicy`).
-- [`convert_weights.py`](convert_weights.py): Local weight verification and cache preparation hook.
-- [`verify_sources.py`](verify_sources.py) / [`evaluate.py`](evaluate.py): Pinned source verification and `MotionChallenge-Core` evaluation entrypoint.
-- [`validate_inference.py`](validate_inference.py): Standalone 55-step permuted-joint parity + 4096-environment batch test.
-- [`build_standalone_repo.py`](build_standalone_repo.py): Exports a standalone `MotionChallenge-exact` repository with recomputed SHA-256 digests.
-- [`SUBMISSION_ISSUE_TEMPLATE.md`](SUBMISSION_ISSUE_TEMPLATE.md): GitHub submission issue template for `MotionChallenge-Project/MotionChallenge-Core`.
-
-## Validate Locally
+## Run
 
 ```bash
-python benchmarks/motionchallenge/validate_inference.py --weights /path/to/exported_bundle
+uv sync --locked
+uv run --locked python evaluate.py --dataset lafan --data /data/lafan --device cuda:0 --output results/lafan
+uv run --locked python evaluate.py --dataset seed --data /data/seed/g1.tar.gz --device cuda:0 --output results/seed
+uv run --locked motionchallenge-verify results/seed/result.json --jobs 8
+uv run --locked motionchallenge-reproduce results/seed results/seed-repeat --output results/seed-reproduction.json
 ```
 
-## Export Standalone Submission Repository
+The adapter does not include the dataset or the policy bundle in Git. `runtime.mjwarp.json` records the public release URL and SHA-256.
 
-```bash
-python benchmarks/motionchallenge/build_standalone_repo.py \
-  --output /tmp/MotionChallenge-exact \
-  --bundle-dir /path/to/exported_bundle \
-  --display-name exact \
-  --organization UCAS \
-  --upstream https://github.com/qinghuan0/EXACT \
-  --weights-url https://huggingface.co/<org>/<repo>/resolve/main/<bundle>.tar.gz \
-  --init-git
-```
+The observation contract is `proprioceptive-no-position-no-linear-velocity-v1`. The policy receives joint state, root orientation, root angular velocity, previous action history, and reference motion features. It receives no actual global position, actual linear velocity, or external velocity estimate.
+
+The submission wording is kept in [`SUBMISSION_ISSUE_DRAFT.md`](SUBMISSION_ISSUE_DRAFT.md). It is a draft for review and does not create a GitHub issue.

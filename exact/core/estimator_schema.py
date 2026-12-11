@@ -23,8 +23,8 @@ POLICY_MASKED_CHANNELS = {
 ESTIMATOR_STD_FLOORS = (
     (2.0,) * 3 + (0.5,) * 3 + (0.1,) * ESTIMATOR_VEL_DIM + (0.5,) * ESTIMATOR_TORQUE_DIM
 )
-# Compatibility identifier used by exported bundle manifests.
-ESTIMATOR_SCHEMA = "hilac.causal_root_wrench6_velocity3_joint_torque29.v1"
+# Identifier stored in exported bundle manifests.
+ESTIMATOR_SCHEMA = "exact.causal_root_wrench6_velocity3_joint_torque29"
 
 
 def estimator_std_floors(

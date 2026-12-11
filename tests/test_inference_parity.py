@@ -11,7 +11,7 @@ import pytest
 import torch
 
 from exact.core.estimator_schema import ESTIMATOR_DIM
-from exact.core.reference import GENCOORD_MULTISCALE_GOAL, MOTION_GOALS
+from exact.core.reference import MOTION_GOAL_MULTISCALE, MOTION_GOALS
 from exact.core.robot import (
     CANONICAL_JOINTS,
     G1_ACTION_BOUNDS,
@@ -36,7 +36,6 @@ from exact.runtime.bundle import (
     ControlTiming,
     PolicySource,
     bundle_manifest,
-    load_bundle,
     load_measured_bundle,
 )
 from exact.runtime.controller import BodyObservation, OnnxPolicyController, PolicyController
@@ -64,7 +63,7 @@ def make_synthetic_policy(
     robot: RobotControl,
     *,
     seed: int = 7,
-    motion_goal: str = GENCOORD_MULTISCALE_GOAL,
+    motion_goal: str = MOTION_GOAL_MULTISCALE,
     motion_goal_vel_clamp: float | None = None,
 ) -> PublicPolicy:
     gen = torch.Generator().manual_seed(seed)
@@ -277,90 +276,8 @@ def test_onnx_controller_parity_with_mock_session():
         assert float((a_pt.joint_target - a_ort.joint_target).abs().max()) < 1e-6
 
 
-def test_cross_repo_hilac_parity(tmp_path: Path):
-    hilac_actor = pytest.importorskip("hilac.policy.actor")
-    hilac_bundle = pytest.importorskip("hilac.runtime.bundle")
-    hilac_control = pytest.importorskip("hilac.runtime.control")
-    hilac_export = pytest.importorskip("hilac.runtime.export")
-    hilac_policy_pkg = pytest.importorskip("hilac.policy")
-    hilac_robot_mod = pytest.importorskip("hilac.core.robot")
-    hilac_wm_est = pytest.importorskip("hilac.world_model.estimator")
-
-    robot = make_g1_robot_control()
-    exact_policy = make_synthetic_policy(robot, seed=2026)
-
-    h_actor = hilac_actor.Actor(
-        torch.tensor(robot.action_lower, dtype=torch.float32),
-        torch.tensor(robot.action_upper, dtype=torch.float32),
-        hidden=(64, 64),
-        encoder_hidden={"motion": (64, 64)},
-        interfaces=("motion",),
-        latent_dim=16,
-        activation="silu",
-        motion_goal=GENCOORD_MULTISCALE_GOAL,
-        action_scale=robot.action_scale,
-        action_offset=robot.nominal,
-    )
-    h_est = hilac_wm_est.ForceEstimator()
-    h_policy = hilac_policy_pkg.PublicPolicy(h_actor, h_est).eval()
-    h_policy.load_state_dict(exact_policy.state_dict(), strict=True)
-
-    h_robot = hilac_robot_mod.RobotControl(**vars(robot))
-    h_timing = hilac_bundle.ControlTiming(physics_period_s=0.005, substeps=4)
-    h_source = hilac_bundle.PolicySource(
-        checkpoint="cross-repo.pt",
-        variant="ema",
-        step=100,
-        git_commit="00000000",
-        git_tags=("cross-repo-test",),
-        generation="step-100",
-        parent_generation=None,
-    )
-    bundle_dir = tmp_path / "hilac_exported_bundle"
-    hilac_export.export_bundle(h_policy, bundle_dir, h_robot, h_timing, h_source)
-
-    loaded_exact = load_bundle(bundle_dir, device="cpu")
-    loaded_hilac = hilac_bundle.load_bundle(bundle_dir, device="cpu")
-
-    ctrl_exact_ts = PolicyController(loaded_exact.policy, loaded_exact.robot, batch_size=2)
-    ctrl_exact_eager = PolicyController(exact_policy, robot, batch_size=2)
-    ctrl_hilac = hilac_control.PolicyController(loaded_hilac.policy, loaded_hilac.robot, 2, "cpu")
-
-    gen = torch.Generator().manual_seed(314)
-    nominal = torch.tensor(robot.nominal, dtype=torch.float32)
-    max_ts_diff = 0.0
-    max_eager_diff = 0.0
-    for step in range(55):
-        if step in (18, 51):
-            idx = torch.tensor([int(step == 51)], dtype=torch.long)
-            ctrl_exact_ts.reset(idx)
-            ctrl_exact_eager.reset(idx)
-            ctrl_hilac.reset(idx)
-        q = nominal + 0.08 * torch.randn(2, JOINT_DOF, generator=gen)
-        dq = 0.4 * torch.randn(2, JOINT_DOF, generator=gen)
-        gyro = 0.2 * torch.randn(2, 3, generator=gen)
-        gravity = torch.tensor([[0.0, 0.0, -1.0], [0.0, 0.0, -1.0]])
-        goal = 0.1 * torch.randn(2, 670, generator=gen)
-
-        act_exact_ts = ctrl_exact_ts.step_motion(BodyObservation(q, dq, gyro, gravity), goal)
-        act_exact_eager = ctrl_exact_eager.step_motion(BodyObservation(q, dq, gyro, gravity), goal)
-        act_hilac = ctrl_hilac.step_motion(
-            hilac_control.BodyObservation(q, dq, gyro, gravity), goal
-        )
-        max_ts_diff = max(
-            max_ts_diff, float((act_exact_ts.joint_target - act_hilac.joint_target).abs().max())
-        )
-        max_eager_diff = max(
-            max_eager_diff,
-            float((act_exact_eager.joint_target - act_hilac.joint_target).abs().max()),
-        )
-
-    assert max_ts_diff < 1e-6
-    assert max_eager_diff < 1e-6
-
-
 def test_manifest_spec_constants():
-    assert BUNDLE_FORMAT == "hilac_policy_bundle_v13"
+    assert BUNDLE_FORMAT == "exact_policy_bundle"
     assert INPUT_SPEC["history"] == [50, 93]
     assert OUTPUT_SPEC["clean"] == [29]
     assert ESTIMATOR_DIM == 38

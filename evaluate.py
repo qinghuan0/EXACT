@@ -1,4 +1,4 @@
-"""Evaluate the pinned EXACT checkpoint with MotionChallenge."""
+"""Run the EXACT policy on a MotionChallenge dataset."""
 
 from pathlib import Path
 

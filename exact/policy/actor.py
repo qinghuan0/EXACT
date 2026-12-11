@@ -24,7 +24,7 @@ from exact.core.estimator_schema import (
     estimator_std_floors,
     resolve_policy_force_mask,
 )
-from exact.core.reference import GENCOORD_GOAL, MOTION_GOALS
+from exact.core.reference import MOTION_GOAL_STANDARD, MOTION_GOALS
 from exact.core.robot import (
     CANONICAL_JOINTS,
     DEFAULT_INTERFACES,
@@ -176,7 +176,7 @@ class Actor(nn.Module):
         velocity_hidden=VELOCITY_HIDDEN,
         interfaces=DEFAULT_INTERFACES,
         decoder_history=ENCODER_HISTORY,
-        motion_goal=GENCOORD_GOAL,
+        motion_goal=MOTION_GOAL_STANDARD,
         encoder_hidden=None,
         latent_dim=32,
         activation="gelu",
@@ -594,7 +594,7 @@ def actor_from_architecture(model, robot):
         encoder_hidden=model["encoder_hidden"],
         latent_dim=model["latent_dim"],
         activation=model.get("activation", "gelu"),
-        motion_goal=model["motion_goal"] or GENCOORD_GOAL,
+        motion_goal=model["motion_goal"] or MOTION_GOAL_STANDARD,
         endpoint_decoders=model.get("endpoint_decoders", ()),
         interfaces=model["interfaces"],
         zero_policy_force=model.get("zero_policy_force", False),

@@ -11,13 +11,13 @@ from pathlib import Path
 import torch
 
 from exact.core.estimator_schema import ESTIMATOR_DIM, ESTIMATOR_SCHEMA
-from exact.core.reference import GENCOORD_MULTISCALE_GOAL, MULTISCALE_OFFSETS
+from exact.core.reference import MOTION_GOAL_MULTISCALE, MULTISCALE_OFFSETS
 from exact.core.robot import CONTROL_ATOL, ENDPOINTS, RobotControl, endpoint_width
 from exact.policy.actor import validate_architecture
 
-# Exported bundle manifest compatibility constants.
-BUNDLE_FORMAT = "hilac_policy_bundle_v13"
-RELEASE_VERSION = "hilac_release_v11"
+# Exported bundle manifest identifiers.
+BUNDLE_FORMAT = "exact_policy_bundle"
+RELEASE_VERSION = "exact_release"
 
 POLICY_INPUTS = ("history", "valid", "goal")
 POLICY_OUTPUTS = ("clean",)
@@ -27,8 +27,8 @@ INPUT_SPEC = {
     "history_order": "oldest_to_newest_left_padded",
     "invalid_history": "fill_with_earliest_valid_before_normalization",
     "observation": (
-        "measured_position_minus_nominal29,joint_velocity29,body_gyro3,"
-        "projected_gravity3,previous_clean29"
+        "joint_position_minus_nominal29,joint_velocity29,body_angular_velocity3,"
+        "projected_gravity3,previous_clean_action29"
     ),
     "rot6d": "first two matrix columns, row-major",
     "joint_target": "nominal + action_scale * clean_action",
@@ -105,7 +105,7 @@ def policy_endpoints(model: dict) -> dict:
             ),
             **(
                 {"preview_offsets": list(MULTISCALE_OFFSETS)}
-                if name == "motion" and model["motion_goal"] == GENCOORD_MULTISCALE_GOAL
+                if name == "motion" and model["motion_goal"] == MOTION_GOAL_MULTISCALE
                 else {}
             ),
         }

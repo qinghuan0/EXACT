@@ -1,84 +1,34 @@
-# exact
+# EXACT
 
-Deployable **50 Hz** whole-body motion tracking and control inference runtime for the **Unitree G1** (29-DoF), developed at **UCAS**.
+Public inference code for a 50 Hz whole-body motion-tracking controller on the Unitree G1.
 
-Repository: <https://github.com/qinghuan0/EXACT>
+EXACT provides the controller, TorchScript and ONNX Runtime loading, stateful history, and reproducible benchmark adapters. The repository contains inference code only.
 
-## Scope
+## MotionChallenge
 
-This repository provides the **public inference runtime and benchmark evaluation kits**:
+The MotionChallenge adapter is kept at the repository root so a fresh clone follows the benchmark workflow directly. It uses a pinned `MotionChallenge-Core` submodule and downloads the public policy bundle from the EXACT release.
 
-- **Pure PyTorch / TorchScript & ONNX Runtime controllers** (`PolicyController`, `OnnxPolicyController`) with stateful causal 50-frame proprioceptive history and per-slot resets.
-- **Strict proprioceptive observation contract** (`proprioceptive-no-position-no-linear-velocity-v1`): consumes only joint positions (`q - nominal`), joint velocities (`dq`), body-frame angular velocity, projected gravity, previous clean action, and reference goal previews (`0.02 s` to `0.92 s` lookahead). No global position, no actual linear velocity, and no external velocity estimator are passed to the policy.
-- **Standardized public benchmark adapters** under [`benchmarks/`](benchmarks/README.md).
+```bash
+git clone --recurse-submodules https://github.com/qinghuan0/EXACT.git
+cd EXACT
+uv sync --locked
+uv run --locked python evaluate.py --dataset seed --data /data/seed/g1.tar.gz --device cuda:0 --output results/seed
+uv run --locked motionchallenge-verify results/seed/result.json --jobs 8
+```
 
-## Installation
+The same entry point accepts the LAFAN1 directory with `--dataset lafan`. Motion data and evaluation outputs stay outside Git.
+
+The policy receives joint positions and velocities, root orientation, root angular velocity, previous action history, and declared reference motion. Actual global position, actual linear velocity, and external velocity estimates are excluded.
+
+See [`benchmarks/motionchallenge/README.md`](benchmarks/motionchallenge/README.md) for the adapter contract and the review draft.
+
+## Python runtime
 
 ```bash
 pip install -e .
-# Optional ONNX Runtime support:
-pip install -e ".[onnx]"
 ```
 
-Requires Python 3.12+ and PyTorch 2.5+.
-
-## Quickstart
-
-### TorchScript Policy Bundle
-
-```python
-import torch
-from exact import BodyObservation, PolicyController, load_bundle
-
-bundle = load_bundle("path/to/exported_bundle", device="cpu")
-controller = PolicyController(
-    bundle.policy,
-    bundle.robot,
-    batch_size=1,
-    device="cpu",
-    gait_clock=bundle.gait_clock,
-    dt=bundle.timing.control_period_s,
-)
-
-obs = BodyObservation(
-    joint_position=torch.tensor(bundle.robot.nominal),
-    joint_velocity=torch.zeros(29),
-    gyro=torch.zeros(3),
-    gravity=torch.tensor([0.0, 0.0, -1.0]),
-)
-goal = torch.zeros(670)  # 10-step multiscale motion preview
-action = controller.step_motion(obs, goal)
-target_q = action.joint_target
-```
-
-### ONNX Runtime Policy
-
-```python
-from exact import OnnxPolicyController, load_bundle
-
-bundle = load_bundle("path/to/exported_bundle", device="cpu")
-onnx_ctrl = OnnxPolicyController(
-    "path/to/motion.onnx",
-    bundle.robot,
-    batch_size=1,
-    providers=["CPUExecutionProvider"],
-)
-```
-
-### CLI
-
-```bash
-exact inspect-bundle path/to/exported_bundle
-exact verify-parity path/to/exported_bundle path/to/motion.onnx
-```
-
-## Benchmarks
-
-See [`benchmarks/README.md`](benchmarks/README.md) for reproducible evaluation kits:
-
-- **MotionChallenge** (LAFAN1-40 & BONES-SEED 129,561)
-- **sim2real / MotionDecode** (upcoming integration)
-- **HumanTracker** (upcoming integration)
+The package requires Python 3.12 and PyTorch.
 
 ## License
 
