@@ -22,7 +22,9 @@ Public materials
 - Public policy bundle: https://github.com/qinghuan0/EXACT/releases/download/motionchallenge/exact-motion-bundle.tar.gz
 - Policy bundle SHA-256: e1657512404ce85d717dd05f50ae5146f750d96ecdd3fb89db2762976b573f2e
 - Pinned MotionChallenge-Core: 83be9235ce9c7e407dc4c6c300a1067b40fa1525
-- Full result, CPU verification, and reproduction receipts will be attached to the public release before this submission is opened.
+- Results and verification receipts: https://github.com/qinghuan0/EXACT/releases/download/motionchallenge/motionchallenge-seed-results.tar.gz
+
+The archive contains the per-motion result files, protocols, runtime identities, CPU verification reports, reproduction report, and adapter checks. The pose trace files are retained with the cluster evaluation outputs and can be provided to reviewers.
 
 Training data disclosure
 
