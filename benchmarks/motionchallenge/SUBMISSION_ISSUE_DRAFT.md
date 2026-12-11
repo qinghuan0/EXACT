@@ -22,7 +22,9 @@ Public materials
 - Pinned MotionChallenge-Core: 83be9235ce9c7e407dc4c6c300a1067b40fa1525
 - Results and verification receipts: https://github.com/qinghuan0/MotionChallenge-exact/releases/download/motionchallenge/motionchallenge-seed-results.tar.gz
 
-The archive contains the per-motion result files, protocols, runtime identities, CPU verification reports, reproduction report, and adapter checks. The pose trace files are retained with the cluster evaluation outputs and can be provided to reviewers.
+The archive contains the per-motion result files, protocols, runtime identities, CPU verification reports, reproduction report, and adapter checks.
+
+The complete pose traces for both runs are attached to the same release as 10 ordered `seed-pose-traces.tar.gz.part-*` assets. The release also includes `seed-pose-traces.SHA256SUMS` and `seed-pose-traces.README.md` with verification and reassembly instructions.
 
 Training data disclosure
 
