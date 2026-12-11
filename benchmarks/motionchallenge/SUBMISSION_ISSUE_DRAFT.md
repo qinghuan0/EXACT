@@ -26,7 +26,7 @@ all verification files are included in the linked release receipts.
 - Policy bundle SHA-256: `e1657512404ce85d717dd05f50ae5146f750d96ecdd3fb89db2762976b573f2e`
 - Evaluation receipts: https://github.com/qinghuan0/EXACT/releases/download/motionchallenge/motionchallenge-results.tar.gz
 - Pinned `MotionChallenge-Core`: `83be9235ce9c7e407dc4c6c300a1067b40fa1525`
-- Source commit: `846cb772e9238e6a278df5fcd631759f45024b94`
+- Source commit: `68fa794`
 
 The adapter is at the repository root and uses the Core submodule without copying or
 changing the benchmark physics, data, metrics, or verification code.
