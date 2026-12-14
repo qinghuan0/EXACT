@@ -1,0 +1,73 @@
+{
+  "format": "exact_sim2real_bundle_v1",
+  "model": "EXACT",
+  "policy_key": "exact",
+  "organization": "UCAS",
+  "upstream": "https://github.com/qinghuan0/EXACT",
+  "release_tag": "v1.0",
+  "runtime": {
+    "robot": "g1",
+    "control_hz": 50,
+    "future_steps": [
+      0,
+      1,
+      3,
+      5,
+      7,
+      10,
+      15,
+      22,
+      32,
+      45
+    ],
+    "lookahead_s": 0.92,
+    "inputs": {
+      "history": {
+        "shape": [
+          1,
+          50,
+          93
+        ],
+        "dtype": "float32"
+      },
+      "valid": {
+        "shape": [
+          1,
+          50
+        ],
+        "dtype": "bool"
+      },
+      "goal": {
+        "shape": [
+          1,
+          670
+        ],
+        "dtype": "float32"
+      }
+    },
+    "outputs": {
+      "action": {
+        "onnx_name": "clean",
+        "shape": [
+          1,
+          29
+        ],
+        "dtype": "float32"
+      }
+    }
+  },
+  "files": {
+    "policy.yaml": {
+      "size_bytes": 8126,
+      "sha256": "2060a6a3fe7ad1a29e0438f3d2513d6ec5febeec5450e493682174550b8d535f"
+    },
+    "motion.json": {
+      "size_bytes": 96,
+      "sha256": "96e64fd5795b4879e42d317fb76bbf7289fb257456ee3a0e572fbefca6f0756a"
+    },
+    "motion.onnx": {
+      "size_bytes": 43816664,
+      "sha256": "e7159d5b0bff13d4bfa19b51c09f4913e256a7608f469815d0aff215afd561ca"
+    }
+  }
+}

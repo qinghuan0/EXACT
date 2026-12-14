@@ -1,0 +1,10 @@
+{
+  "in_keys": [
+    "history",
+    "valid",
+    "goal"
+  ],
+  "out_keys": [
+    "action"
+  ]
+}

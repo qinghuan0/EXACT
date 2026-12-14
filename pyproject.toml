@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exact-control"
+version = "0.1.0"
+description = "EXACT: Deployable 50 Hz whole-body motion-tracking inference for Unitree G1"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "torch>=2.2"]
+
+[project.optional-dependencies]
+onnx = ["onnxruntime>=1.19"]
+dev = ["pytest>=8.0", "pyyaml>=6.0", "ruff>=0.8"]
+
+[project.scripts]
+exact = "exact.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["exact*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["dist", "build", ".venv"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["exact", "sim2real"]
