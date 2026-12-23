@@ -1,5 +1,7 @@
 # EXACT
 
+**Project Page:** https://qinghuan0.github.io/EXACT/
+
 Whole-body motion tracking for the Unitree G1 (29-DoF) at 50 Hz.
 
 ## Layout
